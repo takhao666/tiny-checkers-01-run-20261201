@@ -46,9 +46,9 @@ def ap(b,m,R=R,F=F):
 def ev(b,R=R,F=F):
  s=0;n=0
  for i,v in enumerate(b):
-  if v==1:s+=100+7*R[i]+(2 if F[i] in(3,4)else 0);n+=1
+  if v==1:s+=100+R[i]*R[i]+4*R[i]+(2 if F[i] in(3,4)else 0);n+=1
   elif v==2:s+=K+6-abs(F[i]-3)-abs(R[i]-3);n+=1
-  elif v==3:s-=100+7*(7-R[i])+(2 if F[i] in(3,4)else 0);n+=1
+  elif v==3:s-=100+(7-R[i])*(7-R[i])+4*(7-R[i])+(2 if F[i] in(3,4)else 0);n+=1
   elif v==4:s-=K+6-abs(F[i]-3)-abs(R[i]-3);n+=1
  return s*(100+(24-n)*2)//100
 def neg(b,s,d,a,be,pl,R=R):
@@ -63,20 +63,22 @@ def neg(b,s,d,a,be,pl,R=R):
  if d<=0:
   m=gen(b,s)
   if not m:return pl-100000
-  if abs(R[m[0][1]]-R[m[0][0]])<2:return(ev(b)if s==0 else-ev(b))+3*(len(m)-7)
+  if abs(R[m[0][1]]-R[m[0][0]])<2:return(ev(b)if s==0 else-ev(b))+3*(len(m)-7)+8
  else:
   m=gen(b,s)
   if not m:return pl-100000
  bm=None;bs=-10**9;fl=2
  if e and e[3] in m:m.remove(e[3]);m.insert(0,e[3])
  if len(m)>1:m.sort(key=lambda x:(-(abs(R[x[1]]-R[x[0]])==2),-len(x),-H.get(x,0)))
- for x in m:
-  v=-neg(ap(b,x),1-s,d-1,-be,-a,pl+1)
+ for j,x in enumerate(m):
+  w=(-a-1,-a)if j else(-be,-a)
+  v=-neg(ap(b,x),1-s,d-1,w[0],w[1],pl+1)
+  if j and a<v<be:v=-neg(ap(b,x),1-s,d-1,-be,-a,pl+1)
   if v>bs:bs=v;bm=x
   if bs>a:a=bs
   if a>=be:
    H[x]=H.get(x,0)+d*d;fl=1;break
- else:fl=0 if bs<=a0 else 2
+ else:fl=2 if bs<=a0 else 0
  TT[k]=(d,bs,fl,bm);return bs
 def choose(pos,legal):
  global C,TT
