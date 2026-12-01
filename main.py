@@ -9,7 +9,7 @@ for i in range(32):
   m=S(R[i]+dr,F[i]+df);l=S(R[i]+2*dr,F[i]+2*df)
   if m>=0 and l>=0:J[i].append((m,l,dr))
   if m>=0:T[i].append((m,dr))
-K=260;LIM=26000;C=0;TT={};H={}
+K=260;LIM=22000;C=0;TT={};H={}
 class X(Exception):pass
 def _j(b,s,i,v,p,o,sd,J=J,R=R):
  h=0
