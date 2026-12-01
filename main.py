@@ -51,10 +51,10 @@ def ev(b,R=R,F=F):
   elif v==3:s-=100+(7-R[i])*(7-R[i])+4*(7-R[i])+(2 if F[i] in(3,4)else 0);n+=1
   elif v==4:s-=K+6-abs(F[i]-3)-abs(R[i]-3);n+=1
  return s*(100+(24-n)*2)//100
-def neg(b,s,d,a,be,pl,R=R):
+def neg(b,s,d,a,be,pl,c,R=R):
  global C;C+=1
  if C>LIM:raise X
- k=(b,s);e=TT.get(k);a0=a
+ k=(b,s,c);e=TT.get(k);a0=a
  if e and e[0]>=d:
   if e[2]==0:return e[1]
   if e[2]==1:a=max(a,e[1])
@@ -71,9 +71,12 @@ def neg(b,s,d,a,be,pl,R=R):
  if e and e[3] in m:m.remove(e[3]);m.insert(0,e[3])
  if len(m)>1:m.sort(key=lambda x:(-(abs(R[x[1]]-R[x[0]])==2),-len(x),-H.get(x,0)))
  for j,x in enumerate(m):
-  w=(-a-1,-a)if j else(-be,-a)
-  v=-neg(ap(b,x),1-s,d-1,w[0],w[1],pl+1)
-  if j and a<v<be:v=-neg(ap(b,x),1-s,d-1,-be,-a,pl+1)
+  q=0 if abs(R[x[1]]-R[x[0]])==2 else c+1
+  if q>=40:v=0
+  else:
+   w=(-a-1,-a)if j else(-be,-a)
+   v=-neg(ap(b,x),1-s,d-1,w[0],w[1],pl+1,q)
+   if j and a<v<be:v=-neg(ap(b,x),1-s,d-1,-be,-a,pl+1,q)
   if v>bs:bs=v;bm=x
   if bs>a:a=bs
   if a>=be:
@@ -82,8 +85,10 @@ def neg(b,s,d,a,be,pl,R=R):
  TT[k]=(d,bs,fl,bm);return bs
 def choose(pos,legal):
  global C,TT
- b=bytes((0 if c=='.' else 1 if c=='b' else 2 if c=='B' else 3 if c=='w' else 4)for c in pos.split()[0])
- s=0 if pos.split()[1]=='b' else 1
+ f=pos.split()
+ b=bytes((0 if c=='.' else 1 if c=='b' else 2 if c=='B' else 3 if c=='w' else 4)for c in f[0])
+ s=0 if f[1]=='b' else 1
+ n=int(f[2])
  mv=[tuple(D[q]for q in(m[i:i+2]for i in range(0,len(m),2)))for m in legal]
  if len(mv)==1:return legal[0]
  C=0;best=mv[0]
@@ -92,7 +97,8 @@ def choose(pos,legal):
    nb=None;ns=-10**9
    mv.sort(key=lambda x:x!=best)
    for x in mv:
-    v=-neg(ap(b,x),1-s,d-1,-10**9,10**9,1)
+    q=0 if abs(R[x[1]]-R[x[0]])==2 else n+1
+    v=0 if q>=40 else-neg(ap(b,x),1-s,d-1,-10**9,10**9,1,q)
     if v>ns:ns=v;nb=x
    best=nb
   except X:break
